@@ -9,11 +9,11 @@ const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 export default async function ScheduleScreen() {
   await requireSession();
   return (
-    <ScreenShell surface className="pt-2">
+    <ScreenShell surface className="pt-2" nav>
       <ScreenHeader title="Schedule Automation" back="/home" />
 
-      <div className="flex-1 overflow-y-auto px-5 pb-4">
-        <div className="rounded-[22px] border border-line bg-white p-4">
+      <div className="flex-1 overflow-y-auto px-5 pb-4 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-10 lg:pb-8">
+        <div className="rounded-[22px] border border-line bg-card p-4">
           <h2 className="font-display text-[15px] font-bold text-ink">Active Time</h2>
           <p className="mt-1 font-sans text-[12.5px] font-semibold text-ink-soft">
             Run automation only during these hours.
@@ -72,7 +72,7 @@ export default async function ScheduleScreen() {
         <div className="relative mt-2.5">
           <select
             defaultValue="ist"
-            className="h-[54px] w-full appearance-none rounded-2xl border border-line bg-white px-4 font-sans text-[14px] font-bold text-ink outline-none"
+            className="h-[54px] w-full appearance-none rounded-2xl border border-line bg-card px-4 font-sans text-[14px] font-bold text-ink outline-none"
           >
             <option value="ist">(UTC+05:30) Asia/Kolkata</option>
             <option value="utc">(UTC+00:00) UTC</option>
@@ -81,7 +81,7 @@ export default async function ScheduleScreen() {
           <ChevronDown className="pointer-events-none absolute top-1/2 right-4 h-5 w-5 -translate-y-1/2 text-ink-faint" />
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-white p-4">
+        <div className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-card p-4">
           <Toggle />
           <span className="font-sans text-[14px] font-bold text-ink">
             Pause on holidays
@@ -89,7 +89,7 @@ export default async function ScheduleScreen() {
         </div>
       </div>
 
-      <div className="shrink-0 px-5 pt-2 pb-7">
+      <div className="shrink-0 px-5 pt-2 pb-7 lg:mx-auto lg:w-full lg:max-w-3xl lg:px-10 lg:pb-10">
         <button
           type="button"
           className="flex h-[54px] w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-bright font-display text-[17px] font-bold text-white shadow-[0_14px_26px_-12px_rgba(124,58,237,0.85)]"

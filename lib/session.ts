@@ -8,26 +8,27 @@ import { auth } from "@/lib/auth";
  * Read the current session from the request cookies.
  * Wrapped in React `cache` so a page can call it more than once per request.
  *
- * `MOBILE_DEMO` is set only by the offline mobile build (`scripts/build-mobile-web.sh`).
- * That build is a static export bundled inside the Android app, where there is no
- * Next.js server or SQLite database, so it renders every screen for a demo user.
+ * `MOBILE_OFFLINE` is set only by the offline mobile build
+ * (`scripts/build-mobile-web.sh`). That build is a static export bundled inside
+ * the Android app, where there is no Next.js server or SQLite database, so it
+ * renders every screen for a local guest.
  */
 export const getSession = cache(async () => {
-  if (process.env.MOBILE_DEMO === "1") {
+  if (process.env.MOBILE_OFFLINE === "1") {
     return {
       user: {
-        id: "demo-user",
-        name: "Piyush",
-        email: "piyush@example.com",
-        emailVerified: true,
+        id: "offline-guest",
+        name: "Guest",
+        email: "",
+        emailVerified: false,
         image: null,
         createdAt: new Date(0),
         updatedAt: new Date(0),
       },
       session: {
-        id: "demo-session",
-        token: "demo",
-        userId: "demo-user",
+        id: "offline-session",
+        token: "offline",
+        userId: "offline-guest",
         expiresAt: new Date("2030-01-01T00:00:00.000Z"),
         createdAt: new Date(0),
         updatedAt: new Date(0),

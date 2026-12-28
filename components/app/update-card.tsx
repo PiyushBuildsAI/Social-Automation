@@ -92,7 +92,7 @@ export function UpdateBanner() {
 
   return (
     <div className="mt-4 flex items-start gap-3 rounded-[20px] border border-brand-soft bg-brand-tint p-3.5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-white text-brand">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-card text-brand">
         <DownloadIcon className="h-5 w-5" />
       </span>
 
@@ -120,7 +120,7 @@ export function UpdateBanner() {
           <button
             type="button"
             onClick={dismiss}
-            className="rounded-full border border-line bg-white px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
+            className="rounded-full border border-line bg-card px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
           >
             Later
           </button>
@@ -139,7 +139,7 @@ export function UpdateCard() {
   const error = state.status === "error";
 
   const iconTone = available
-    ? "bg-white text-brand"
+    ? "bg-card text-brand"
     : current
       ? "bg-mint-soft text-mint"
       : error
@@ -151,7 +151,7 @@ export function UpdateCard() {
       className={`mt-3 rounded-[20px] border p-3.5 ${
         available
           ? "border-brand-soft bg-brand-tint"
-          : "border-line bg-white"
+          : "border-line bg-card"
       }`}
     >
       <div className="flex items-start gap-3">
@@ -170,7 +170,7 @@ export function UpdateCard() {
             <p className="font-sans text-[14px] font-bold text-ink">App updates</p>
             <span
               className={`shrink-0 rounded-full px-2 py-1 font-sans text-[9.5px] font-extrabold ${
-                available ? "bg-white text-brand" : "bg-line text-ink-soft"
+                available ? "bg-card text-brand" : "bg-line text-ink-soft"
               }`}
             >
               {versionLabel(APP_VERSION)}
@@ -197,7 +197,7 @@ export function UpdateCard() {
                 <a
                   href={state.update.releaseUrl}
                   rel="noreferrer"
-                  className="rounded-full border border-line bg-white px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
+                  className="rounded-full border border-line bg-card px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
                 >
                   What&apos;s new
                 </a>
@@ -211,7 +211,7 @@ export function UpdateCard() {
               type="button"
               onClick={refresh}
               disabled={checking}
-              className="mt-2.5 flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-sans text-[11.5px] font-bold text-ink-soft transition-colors hover:bg-line disabled:opacity-60"
+              className="mt-2.5 flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 font-sans text-[11.5px] font-bold text-ink-soft transition-colors hover:bg-line disabled:opacity-60"
             >
               <RefreshIcon
                 className={`h-3.5 w-3.5 ${checking ? "animate-spin" : ""}`}

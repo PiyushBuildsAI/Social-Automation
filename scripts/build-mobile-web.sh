@@ -6,7 +6,7 @@
 # `app/api` handles auth, neither of which exists inside an APK. For this build
 # only we:
 #   1. temporarily move `app/api` and `proxy.ts` out of the tree,
-#   2. build a static export with a demo session (`MOBILE_DEMO=1`),
+#   2. build a static export with a local guest session (`MOBILE_OFFLINE=1`),
 #   3. put them back, even if the build fails.
 #
 # Output: `out/` (then synced into the Capacitor Android project with `npx cap sync`).
@@ -60,7 +60,7 @@ if [ -d "$RETRY_CACHE" ]; then
 fi
 
 run_build() {
-  MOBILE_EXPORT=1 MOBILE_DEMO=1 NEXT_PUBLIC_MOBILE_DEMO=1 \
+  MOBILE_EXPORT=1 MOBILE_OFFLINE=1 NEXT_PUBLIC_MOBILE_OFFLINE=1 \
     NEXT_PUBLIC_APP_VERSION="$APP_VERSION" ./node_modules/.bin/next build
 }
 

@@ -1,0 +1,9 @@
+# Secrets and local data — do not index.
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
+*.jks
+.freebuff/

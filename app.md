@@ -400,3 +400,231 @@ installed AutoMate APK, with the prompt matching the existing AutoMate UI.
 ### Release
 
 - Published `v0.3.1` with the APK and checksum.
+
+---
+
+## 2026-12-28 — Wider web version (responsive desktop layout)
+
+**Request.** Add a wider web version of the app in Next.js.
+
+### What changed
+
+- `components/app/shell.tsx` — `ScreenShell` now has a `nav` prop and a `size`
+  prop (`"auth" | "wide"`). Below `lg` it stays the same phone column. At `lg`
+  and up, `nav` screens get a sidebar plus a full-width content area, and other
+  screens become a centred card (`560px` for auth, `768px` for `wide`).
+  `ScreenHeader` centres at `max-w-4xl` on desktop.
+- `components/app/desktop-nav.tsx` (new) — sidebar with logo, "New automation"
+  button and links to Home, Inbox, Automations, Leads, Analytics, Broadcast,
+  Schedule, Notifications and Profile. Hidden below `lg`.
+- `components/app/bottom-nav.tsx` — hidden at `lg` and up.
+- All signed-in screens pass `nav` to `ScreenShell` and cap their content at
+  `max-w-3xl`–`max-w-5xl` with wider padding on desktop. Home stats go to 4
+  columns, Profile rows to 2 columns.
+- Onboarding (`/`) becomes a two-column card at `lg` (copy left, doodle and
+  value props right). `/connect` widens to `max-w-3xl` with the two cards side
+  by side. `/screens` becomes a two-column index.
+
+### Verification
+
+- `bunx tsc --noEmit` — passes.
+- `bun run lint` — passes.
+- `bun run build` — passes, same 24 routes.
+
+### Not verified
+
+- The desktop layout was not viewed in a browser (no screenshot at 1280+).
+- The mobile layout and the offline APK web export were not re-tested; the
+  changes are `lg:`-prefixed classes, so phone widths should be unchanged.
+
+---
+
+## 2026-12-28 — Hide secrets from agents
+
+**Request.** Make an env ignore file and an agent ignore file so agents cannot see secrets.
+
+### What changed
+
+- `.gitignore` already ignored `.env*` (except `.env.example`) and `data/`. No change needed there.
+- Added agent ignore files: `.cursorignore`, `.cursorindexingignore`, `.claudeignore`, `.aiderignore`, `.geminiignore`, `.agentignore`. They list `.env`, `.env.*` (but not `.env.example`), `data/`, `*.pem`, `*.key`, `*.jks` and `.freebuff/`.
+- Added a rule to `AGENT.md` §7: never read those paths.
+
+### Not verified
+
+- An ignore file is only a request to an agent. It is not a hard block. The rule in `AGENT.md` depends on the agent following it.
+
+---
+
+## 2026-12-28 — Better Auth env check
+
+- User added `BETTER_AUTH_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` to `.env`. No code change was needed: `lib/auth.ts` already reads them.
+- Verified on the running dev server: Next loads `.env`, `/api/auth/ok` returns `{"ok":true}`, Google button on `/signin` is enabled, and `POST /api/auth/sign-in/social` returns a Google OAuth URL with the env client ID and redirect URI `<BETTER_AUTH_URL>/api/auth/callback/google`.
+- Not verified: the full Google callback (the redirect URI must be registered in the Google Cloud console).
+- Open: `BETTER_AUTH_SECRET` is not set in `.env`, so the dev fallback secret is used. Set it before production.
+
+---
+
+## 2026-12-28 — Fix Google sign-in state mismatch
+
+**Problem.** Google sign-in failed with `Better Auth: State mismatch: State not persisted correctly`. `lib/auth.ts` used the static `BETTER_AUTH_URL` (a trycloudflare tunnel) as `baseURL`, so a sign-in started on `localhost:3000` sent the callback to the tunnel while the state cookie stayed on localhost.
+
+**Fix.**
+- `lib/auth.ts`: `baseURL` is now a Better Auth dynamic config (`allowedHosts`, `protocol: "auto"`, `fallback` = `BETTER_AUTH_URL`). Allowed hosts: localhost, 127.0.0.1, `[::1]` with any port, the host of `BETTER_AUTH_URL` (and `*.trycloudflare.com` if it is a tunnel), and the host of `NEXT_PUBLIC_APP_URL`. Added `advanced.trustedProxyHeaders: true` so the tunnel's `x-forwarded-*` headers give https.
+- `next.config.ts`: `allowedDevOrigins` now includes the tunnel host, so the tunnel can load dev assets.
+- `.env.example`: documented the new base URL behaviour.
+
+**Verified.** On the running dev server:
+- Request with localhost host -> Google redirect_uri `http://localhost:3000/api/auth/callback/google`.
+- Request with tunnel host + `x-forwarded-proto: https` -> redirect_uri `https://<tunnel>/api/auth/callback/google`.
+- Callback with the stored state cookie passes the state check and fails later on the test code (`error=invalid_code`), as expected.
+- `bunx tsc --noEmit`, `bun run lint`, `bun run build` pass.
+
+**Not verified.** A real Google sign-in in a browser. The callback URL used in the browser must be registered in Google Cloud console. `BETTER_AUTH_SECRET` is still not set.
+
+---
+
+## 2026-12-28 — Cloudflare tunnel dev-origin fix
+
+**Problem.** Through the trycloudflare quick tunnel the dev server answered `Unauthorized` to dev requests from the tunnel host. That text is the body of Next.js `block-cross-site-dev` when the origin is not in `allowedDevOrigins`. The tunnel then showed `malformed HTTP response "Unauthorized"`.
+
+**Fix (minimal).**
+- `next.config.ts`: replaced the env-derived `allowedDevOrigins` with the explicit `allowedDevOrigins: ["*.trycloudflare.com"]`. All other settings are unchanged.
+- Restarted the dev server on port 3000.
+
+**Verified.**
+- `http://localhost:3000/` -> 200.
+- `https://industry-instrumentation-tenant-yen.trycloudflare.com/` -> 200.
+- HMR WebSocket upgrade `/_next/hmr` through the tunnel with the tunnel `Origin` -> 101 Switching Protocols.
+- `/signin` through the tunnel renders Google as an active button.
+- No `Blocked cross-origin` or `Unauthorized` lines in the dev log after restart.
+- No `experimental.serverActions.allowedOrigins` was added: the logs showed no Server Action origin error.
+
+**Not verified.** A full browser session over the tunnel (console + HMR over time).
+
+---
+
+## 2026-12-28 — Meta webhook endpoint
+
+**Request.** Add `GET`/`POST /api/webhooks/meta` for Facebook Messenger,
+Instagram messaging and comment events, with signature verification and
+duplicate protection, using the existing trycloudflare public URL.
+
+### What changed
+
+- `app/api/webhooks/meta/route.ts` (new):
+  - `GET` webhook verification: checks `hub.mode=subscribe` and
+    `hub.verify_token` (constant-time compare with `META_WEBHOOK_VERIFY_TOKEN`)
+    and returns `hub.challenge` as plain text. Bad token -> 403, missing
+    challenge -> 400, missing env var -> 500.
+  - `POST` event reception: reads the raw body and verifies
+    `X-Hub-Signature-256` (HMAC-SHA256 with `META_APP_SECRET`, constant-time).
+    Bad/missing signature -> 401, invalid JSON -> 400, missing env var -> 500.
+    Valid events return `200 EVENT_RECEIVED` and are handled in
+    `lib/meta-webhook.ts`.
+- `lib/meta-webhook.ts` (new): parses `page` messaging (Messenger messages and
+  postbacks), `page` feed comments, `instagram` messaging (DM and postback) and
+  `instagram` comments. Skips Messenger echoes and non-comment feed changes.
+  Duplicate protection: in-memory store on `globalThis` keyed by message `mid`,
+  comment ID, or a hash of the postback/timestamp fields; 24h TTL, 10,000-entry
+  cap. Events are logged with IDs only (no message text); this is the hook point
+  for inbox/lead storage later.
+- `.env.example`: added `META_PUBLIC_URL`, `META_WEBHOOK_VERIFY_TOKEN`,
+  `META_APP_SECRET` with comments. `META_PUBLIC_URL` is documentation only; the
+  route uses relative paths.
+
+### Verification
+
+- Direct handler tests (signed requests, temporary env values in the test
+  process): valid GET challenge 200; wrong token 403; missing challenge 400;
+  valid Messenger + Facebook comment POST 200 with 3 processed and 1 duplicate;
+  resent payload -> all duplicates; Instagram message + comment POST 200;
+  resent -> duplicates; bad secret 401; missing signature 401; invalid JSON 400.
+- Live dev server `/api/webhooks/meta` returns 500 "Webhook verify token is not
+  configured" because `META_*` vars are not in `.env` yet (route is reachable).
+- `bunx tsc --noEmit`, `bun run lint`, `bun run build` pass.
+
+### Not verified / open
+
+- No real Meta webhook delivery yet: add `META_WEBHOOK_VERIFY_TOKEN` and
+  `META_APP_SECRET` to `.env`, set the callback in Meta to
+  `https://industry-instrumentation-tenant-yen.trycloudflare.com/api/webhooks/meta`
+  and subscribe to fields.
+- Duplicate store is in memory only: it resets on server restart and is not
+  shared between instances.
+- Handled events are only logged; nothing is saved to the inbox or database.
+
+---
+
+## 2026-12-28 — Restart dev server and verify Meta webhook verification
+
+- Restarted `next dev` on port 3000. The Meta values were in `.env`, not `.env.local` (no `.env.local` file exists), and the restarted server loaded them from `.env`.
+- Live checks on both `http://localhost:3000` and the trycloudflare tunnel:
+  - Valid `GET /api/webhooks/meta` verification -> 200 `text/plain`, echoes `hub.challenge`.
+  - Wrong `hub.verify_token` -> 403.
+  - Signed `POST` with a test payload -> 200 `EVENT_RECEIVED`; bad signature -> 401.
+- One tunnel check returned a transient Cloudflare 530; retries returned the expected statuses.
+- **Leak note:** Next.js dev request logs print the full query string, so the verification `GET` wrote `hub.verify_token` into the dev log. The token was also shown in a log tail during this task. Rotate `META_WEBHOOK_VERIFY_TOKEN` in `.env` and Meta if it must stay secret, and avoid tailing dev logs after verification requests.
+- No code change.
+
+---
+
+## 2026-12-28 — Hide webhook requests from dev logs
+
+- `next.config.ts`: added `logging.incomingRequests.ignore: [/^\/api\/webhooks\/meta(?:\?|$)/]`, a Next.js 16 option documented in `node_modules/next/dist/docs/.../logging.md`. It stops the dev server from logging request lines for the webhook path, so query-string verify tokens no longer reach the dev log. Other routes still log.
+- Restarted `next dev` on port 3000.
+- Retested without printing secrets or full URLs, on localhost and the tunnel:
+  - valid GET verification -> 200 plain text, challenge echoed; invalid token -> 403.
+  - signed POST -> 200 `EVENT_RECEIVED`; invalid signature -> 401.
+- Checked the new dev logs: 0 request lines for `/api/webhooks/meta`, token not present, only the safe `[meta-webhook] summary` lines.
+- `META_WEBHOOK_VERIFY_TOKEN` still had length 32 in `.env` at test time; the 64-character rotation was not yet written. Restart again after replacing it.
+- `bunx tsc --noEmit`, `bun run lint` pass.
+
+---
+
+## 2026-12-28 — Docker deployment
+
+**Request.** Prepare AutoMate for Docker deployment: multi-stage Dockerfile, `.dockerignore`, compose service with health check, env outside the image, keep Bun/lockfile, and test the workflow.
+
+### What changed
+
+- `Dockerfile` (new):
+  - `deps` stage (`oven/bun:1.3.13`): `bun install --frozen-lockfile` from `package.json` + `bun.lock`.
+  - `builder` stage (`node:24-bookworm-slim`): runs `./node_modules/.bin/next build`. Next runs on Node because the Bun image's bundled `node` fallback (Bun itself) failed Turbopack page-data collection with `Expected CommonJS module to have a function wrapper`.
+  - Generates `docker-auth-schema.sql` with Better Auth's `getMigrations`/`compileMigrations` during the build (idempotent `CREATE ... IF NOT EXISTS`).
+  - `runner` stage (`node:24-bookworm-slim`): copies the existing `output: "standalone"` build (`server.js`, `.next/static`, `public`), runs as non-root `nextjs` (uid 1001), `HOSTNAME=0.0.0.0`, `PORT=3000`, `AUTH_DB_FILE=/app/data/automate.auth.db`, `HEALTHCHECK` on `GET /api/auth/ok`.
+  - `CMD` applies the schema with `scripts/docker-init-db.mjs`, then `exec node server.js`.
+- `.dockerignore` (new): excludes `node_modules`, `.next`, `.git`, `.env`/`.env.*`, `data`, keys/certs, logs/temp files, `android`, agent ignore files.
+- `docker-compose.yml` (new): `app` service, port `3000:3000`, `restart: unless-stopped`, `env_file: .env`, explicit `NODE_ENV`/`HOSTNAME`/`PORT`/`AUTH_DB_FILE`, named volume `automate_data:/app/data` (SQLite persistence), health check.
+- `scripts/docker-auth-schema.mjs` (new): build-time schema generator.
+- `scripts/docker-init-db.mjs` (new): start-time schema initializer for a fresh SQLite volume.
+- No app business logic changed. Existing Next build/start setup (`output: "standalone"`) and Bun lockfile kept.
+
+### Verification
+
+- `docker compose build` — image `automate:latest` built (430 MB).
+- `docker compose up -d` — container healthy (`healthy`); logs show `[docker] auth database ready`, `Network: http://0.0.0.0:3000`; container socket listens on `00000000:0BB8` (0.0.0.0:3000).
+- Health/routes: `/api/auth/ok` 200 `{"ok":true}`, `/` 200, `/signin` 200, `/home` 307 to `/signin` (unauthenticated).
+- Auth DB on volume: tables `account, session, user, verification`.
+- Meta webhook on the container: valid GET 200 plain-text challenge echoed; invalid token 403; signed POST 200 `EVENT_RECEIVED`; invalid signature 401; missing signature 401.
+- Container logs: no verify token, no `verify_token` param, no client secret, no errors; `[meta-webhook] summary` logged.
+- Reverse proxy OAuth test (temporary container with `BETTER_AUTH_URL=https://app.example.test`, `X-Forwarded-Proto: https`, `X-Forwarded-Host`): Google and Facebook sign-in returned 200 with `redirect_uri` = `https://app.example.test/api/auth/callback/<provider>`, state cookie set and `Secure`; untrusted host did not produce an attacker-host callback URL. Facebook was tested with dummy credentials only.
+- Current `.env` config: Google sign-in returns a callback URI matching the configured public origin.
+- Image contains no `.env`, no host DB, and no secret env values.
+- `docker compose restart app` kept the DB and stayed healthy. `docker compose stop app` freed port 3000; `docker compose start app` returned to healthy.
+- `bunx tsc --noEmit`, `bun run lint` pass. Next build passed inside the Docker build.
+
+### Not verified / open
+
+- `docker compose down` was refused by the tool hook, so full removal was not executed. Stop/start and restart were tested instead; `down` is documented as the shutdown command and keeps the named volume unless run with `-v`.
+- No real browser OAuth round trip against Google or Meta/Facebook; only redirect URI/cookie generation through forwarded proxy headers was checked.
+- `BETTER_AUTH_SECRET` is still not set in `.env`; the production container would use the development fallback secret until it is set.
+- `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` are not set in `.env`; Meta/Facebook OAuth stays disabled until they are added (webhook env vars are present).
+- Existing host DB at `data/automate.auth.db` is not copied into the named volume; migrate it separately if existing sessions/users are needed.
+- Live Meta dashboard delivery still needs the public webhook URL configured and the current tunnel/domain in `BETTER_AUTH_URL` / `META_PUBLIC_URL`.
+
+---
+
+## 2026-12-28 — Add run.md and push main
+
+- Added `run.md` with Docker and local Bun run steps, env variables, health check, reverse proxy/OAuth callback notes, and quick tunnel steps.
+- No application code changed. The Docker stack was not rebuilt for this docs-only change.

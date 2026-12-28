@@ -31,7 +31,7 @@ export function TabPills({
             className={`shrink-0 rounded-full px-4 py-[9px] font-sans text-[13px] font-bold whitespace-nowrap transition-colors ${
               isActive
                 ? "bg-brand text-white shadow-[0_8px_16px_-8px_rgba(124,58,237,0.9)]"
-                : "bg-white text-ink-soft hover:bg-line"
+                : "bg-card text-ink-soft hover:bg-line"
             }`}
           >
             {tab.label}
@@ -180,17 +180,33 @@ export function Sparkle({
 }
 
 /** Toggle switch used by the automation / schedule / profile screens. */
-export function Toggle({ defaultOn = false }: { defaultOn?: boolean }) {
-  const [on, setOn] = useState(defaultOn);
+export function Toggle({
+  defaultOn = false,
+  checked,
+  onChange,
+  label,
+}: {
+  defaultOn?: boolean;
+  checked?: boolean;
+  onChange?: (on: boolean) => void;
+  label?: string;
+}) {
+  const [internal, setInternal] = useState(defaultOn);
+  const on = checked ?? internal;
 
   return (
     <button
       type="button"
       role="switch"
       aria-checked={on}
-      onClick={() => setOn(!on)}
+      aria-label={label}
+      onClick={() => {
+        const next = !on;
+        if (checked === undefined) setInternal(next);
+        onChange?.(next);
+      }}
       className={`relative h-[26px] w-[46px] shrink-0 rounded-full transition-colors ${
-        on ? "bg-mint" : "bg-[#d9d7e2]"
+        on ? "bg-mint" : "bg-line"
       }`}
     >
       <span
@@ -220,7 +236,7 @@ export function Chip({
       aria-pressed={selected}
       onClick={() => setSelected(!selected)}
       className={`rounded-full px-4 py-2 font-sans text-[13px] font-bold transition-colors ${
-        selected ? "bg-brand text-white" : "bg-white text-ink-soft hover:bg-line"
+        selected ? "bg-brand text-white" : "bg-card text-ink-soft hover:bg-line"
       } ${className}`}
     >
       {children}

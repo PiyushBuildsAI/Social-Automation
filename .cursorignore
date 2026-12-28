@@ -1,0 +1,12 @@
+# Secrets and local data — do not read or index.
+.env
+.env.*
+!.env.example
+.env.local
+.env.production
+.env.development
+data/
+*.pem
+*.key
+*.jks
+.freebuff/

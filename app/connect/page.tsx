@@ -7,7 +7,7 @@ import { Sparkle } from "@/components/app/ui";
 
 export default function ConnectScreen() {
   return (
-    <ScreenShell className="px-6 pt-8 pb-8">
+    <ScreenShell className="px-6 pt-8 pb-8 lg:px-12 lg:pt-12 lg:pb-12" size="wide">
       <Sparkle className="absolute top-[46px] right-24 h-4 w-4" />
       <Sparkle className="absolute top-[92px] right-10 h-5 w-5" />
 
@@ -20,7 +20,7 @@ export default function ConnectScreen() {
         Link your Instagram and Facebook accounts to start automating.
       </p>
 
-      <div className="mt-6 flex flex-col gap-4">
+      <div className="mt-6 flex flex-col gap-4 lg:mt-10 lg:grid lg:grid-cols-2 lg:gap-5">
         <ConnectCard
           tint="pink"
           title="Instagram"
@@ -67,7 +67,7 @@ function ConnectCard({
   return (
     <div className={`rounded-[26px] ${surface} p-4`}>
       <div className="flex items-center gap-3.5">
-        <span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[18px] bg-white">
+        <span className="flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-[18px] bg-card">
           {glyph}
         </span>
         <div className="min-w-0">
@@ -83,7 +83,7 @@ function ConnectCard({
       </div>
       <button
         type="button"
-        className="mt-3.5 flex h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-white bg-white font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface"
+        className="mt-3.5 flex h-[46px] w-full items-center justify-center gap-2 rounded-2xl border border-card bg-card font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface"
       >
         Connect
       </button>

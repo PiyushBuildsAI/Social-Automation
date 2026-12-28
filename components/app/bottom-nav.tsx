@@ -27,7 +27,7 @@ export function BottomNav() {
   const slots = [home, inbox, fourth, profile];
 
   return (
-    <nav className="mt-auto shrink-0 border-t border-line bg-white px-5 pt-2.5 pb-4">
+    <nav className="mt-auto shrink-0 border-t border-line bg-card px-5 pt-2.5 pb-4 lg:hidden">
       <ul className="flex items-center">
         {slots.slice(0, 2).map((slot) => (
           <NavItem key={slot.href} {...slot} active={pathname.startsWith(slot.href)} />
@@ -35,7 +35,7 @@ export function BottomNav() {
 
         <li className="flex flex-1 justify-center">
           <Link
-            href="/automations/select-post"
+            href="/automations/new"
             aria-label="Create automation"
             className="flex h-[46px] w-[46px] items-center justify-center rounded-[16px] bg-brand text-white shadow-[0_10px_20px_-8px_rgba(124,58,237,0.9)] transition-transform active:scale-95"
           >

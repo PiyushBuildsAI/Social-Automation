@@ -11,7 +11,7 @@ import { requireSession } from "@/lib/session";
 export default async function NewAutomationScreen() {
   await requireSession();
   return (
-    <ScreenShell className="pt-2">
+    <ScreenShell className="pt-2" nav>
       <ScreenHeader
         title="Create Automation"
         back="/automations"
@@ -25,7 +25,7 @@ export default async function NewAutomationScreen() {
         }
       />
 
-      <div className="flex-1 overflow-y-auto px-5 pb-4">
+      <div className="flex-1 overflow-y-auto px-5 pb-4 lg:mx-auto lg:w-full lg:max-w-4xl lg:px-10 lg:pb-8">
         <label
           htmlFor="automation-name"
           className="font-sans text-[13px] font-bold text-ink-soft"
@@ -34,11 +34,11 @@ export default async function NewAutomationScreen() {
         </label>
         <input
           id="automation-name"
-          defaultValue="Send Guide on Comment"
-          className="mt-2 h-[54px] w-full rounded-2xl border border-line bg-white px-4 font-sans text-[15px] font-semibold text-ink outline-none focus:border-brand-bright"
+          placeholder="e.g. Send guide on comment"
+          className="mt-2 h-[54px] w-full rounded-2xl border border-line bg-card px-4 font-sans text-[15px] font-semibold text-ink outline-none focus:border-brand-bright"
         />
 
-        <div className="mt-5 rounded-[22px] border border-line bg-white p-4">
+        <div className="mt-5 rounded-[22px] border border-line bg-card p-4">
           <h2 className="font-display text-[15px] font-bold text-ink">
             When this happens
           </h2>
@@ -65,12 +65,12 @@ export default async function NewAutomationScreen() {
           </label>
           <input
             id="keyword"
-            defaultValue="GUIDE"
-            className="mt-2 h-[52px] w-full rounded-2xl border border-line bg-white px-4 font-sans text-[15px] font-bold tracking-wide text-ink outline-none focus:border-brand-bright"
+            placeholder="e.g. GUIDE"
+            className="mt-2 h-[52px] w-full rounded-2xl border border-line bg-card px-4 font-sans text-[15px] font-bold tracking-wide text-ink outline-none focus:border-brand-bright"
           />
         </div>
 
-        <div className="mt-4 rounded-[22px] border border-line bg-white p-4">
+        <div className="mt-4 rounded-[22px] border border-line bg-card p-4">
           <h2 className="font-display text-[15px] font-bold text-ink">
             Then do this
           </h2>
@@ -92,10 +92,8 @@ export default async function NewAutomationScreen() {
             <textarea
               id="dm"
               rows={4}
-              defaultValue={
-                "Hi {{name}}! 👋\nThanks for commenting!\nHere's your free guide: {{link}}"
-              }
-              className="mt-3 w-full resize-none rounded-xl bg-white p-3 font-sans text-[13px] leading-relaxed font-semibold text-ink outline-none focus:ring-1 focus:ring-brand-bright"
+              placeholder={"Hi {{name}}! 👋\nThanks for commenting!\nHere's your free guide: {{link}}"}
+              className="mt-3 w-full resize-none rounded-xl bg-card p-3 font-sans text-[13px] leading-relaxed font-semibold text-ink outline-none focus:ring-1 focus:ring-brand-bright"
             />
           </div>
 
@@ -108,7 +106,7 @@ export default async function NewAutomationScreen() {
           </button>
         </div>
 
-        <div className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-white p-4">
+        <div className="mt-4 flex items-center gap-3 rounded-[22px] border border-line bg-card p-4">
           <Toggle defaultOn />
           <span className="font-sans text-[14px] font-bold text-ink">
             Automation Active
@@ -116,7 +114,7 @@ export default async function NewAutomationScreen() {
         </div>
       </div>
 
-      <div className="shrink-0 px-5 pt-2 pb-6">
+      <div className="shrink-0 px-5 pt-2 pb-6 lg:mx-auto lg:w-full lg:max-w-4xl lg:px-10 lg:pb-10">
         <button
           type="button"
           className="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-bright font-display text-[17px] font-bold text-white"

@@ -87,7 +87,7 @@ export function InstallPrompt() {
 
   return (
     <div className="mt-3 flex items-start gap-3 rounded-[20px] border border-brand-soft bg-brand-tint p-3.5">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-white">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-card">
         <AutoMateLogo className="h-7 w-7" />
       </span>
 
@@ -113,7 +113,7 @@ export function InstallPrompt() {
           <button
             type="button"
             onClick={dismiss}
-            className="rounded-full border border-line bg-white px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
+            className="rounded-full border border-line bg-card px-4 py-2 font-sans text-[12.5px] font-bold text-ink-soft transition-colors hover:bg-line"
           >
             Not now
           </button>

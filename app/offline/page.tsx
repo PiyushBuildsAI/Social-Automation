@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function OfflineScreen() {
   return (
-    <div className="pwa-safe-insets flex min-h-dvh w-full flex-col items-center justify-center bg-white px-8 text-center">
+    <div className="pwa-safe-insets flex min-h-dvh w-full flex-col items-center justify-center bg-card px-8 text-center">
       <span className="relative">
         <span className="flex h-[86px] w-[86px] items-center justify-center rounded-[26px] bg-brand-tint">
           <AutoMateLogo className="h-12 w-12" />

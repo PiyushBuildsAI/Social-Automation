@@ -12,7 +12,6 @@ const screens = [
   { href: "/automations/new", label: "08 · Create Automation", note: "Trigger + action builder" },
   { href: "/automations/flow", label: "09 · Automation Flow", note: "Step diagram" },
   { href: "/inbox", label: "10 · Inbox", note: "Conversation list" },
-  { href: "/inbox/priya", label: "11 · Conversation", note: "Chat with Priya Sharma" },
   { href: "/leads", label: "12 · Leads", note: "Captured leads" },
   { href: "/analytics", label: "13 · Analytics", note: "Metrics + chart" },
   { href: "/broadcast", label: "14 · Broadcast Message", note: "Send to a segment" },
@@ -23,8 +22,8 @@ const screens = [
 
 export default function ScreensIndex() {
   return (
-    <div className="flex min-h-dvh w-full justify-center bg-[#efedf4] sm:p-6">
-      <section className="w-full max-w-[430px] bg-white px-6 py-8 sm:rounded-[42px] sm:shadow-[0_34px_70px_-34px_rgba(43,35,64,0.5)]">
+    <div className="flex min-h-dvh w-full justify-center bg-page sm:p-6 lg:items-center lg:p-10">
+      <section className="w-full max-w-[430px] bg-card px-6 py-8 sm:rounded-[42px] sm:shadow-[0_34px_70px_-34px_rgba(43,35,64,0.5)] lg:max-w-3xl lg:px-10 lg:py-10">
         <h1 className="font-display text-[28px] font-extrabold text-ink">
           AutoMate screens
         </h1>
@@ -32,7 +31,7 @@ export default function ScreensIndex() {
           Every screen in this prototype, in flow order.
         </p>
 
-        <ul className="mt-5 flex flex-col gap-2">
+        <ul className="mt-5 flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-3">
           {screens.map((screen) => (
             <li key={screen.href}>
               <Link

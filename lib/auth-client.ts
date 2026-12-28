@@ -1,13 +1,14 @@
 import { createAuthClient } from "better-auth/react";
 
-/** Browser-side auth client — no env required. */
+/**
+ * Browser auth client.
+ *
+ * On the hosted web app this stays on the current origin. A future hosted APK
+ * can point `NEXT_PUBLIC_APP_URL` at the same Better Auth deployment.
+ */
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_APP_URL,
+  baseURL: process.env.NEXT_PUBLIC_APP_URL || undefined,
+  fetchOptions: {
+    credentials: "include",
+  },
 });
-
-/** Dev account used by the one-click "Dev Access" button on /signin. */
-export const devAccount = {
-  name: "Dev Account",
-  email: "dev@automate.local",
-  password: "DevAccess123!",
-} as const;

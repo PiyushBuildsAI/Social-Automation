@@ -1,26 +1,51 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { DesktopNav } from "@/components/app/desktop-nav";
 import { ChevronLeft } from "@/components/app/line-icons";
 
 /**
- * Every screen renders inside this shell: a phone-sized column, centred on a
- * larger viewport. No device chrome and no status bar — this is an app screen.
+ * Every screen renders inside this shell.
+ *
+ * Below `lg` it is a phone-sized column centred on a larger viewport (no device
+ * chrome and no status bar — this is an app screen). At `lg` and up the web
+ * version takes over: app screens get a sidebar and a full-width content area,
+ * marketing/auth screens become a centred wide card.
  */
 export function ScreenShell({
   children,
   className = "",
   surface = false,
+  nav = false,
+  size = "auth",
 }: {
   children: ReactNode;
   className?: string;
   surface?: boolean;
+  /** Show the desktop sidebar on wide viewports. */
+  nav?: boolean;
+  /** Width of the centred card for non-nav screens on wide viewports. */
+  size?: "auth" | "wide";
 }) {
+  const wideCard =
+    size === "wide"
+      ? "lg:my-auto lg:h-auto lg:max-w-3xl lg:rounded-[36px]"
+      : "lg:my-auto lg:h-auto lg:max-w-[560px] lg:rounded-[36px]";
+
   return (
-    <div className="flex min-h-dvh w-full justify-center bg-[#efedf4] sm:p-6">
+    <div
+      className={`flex min-h-dvh w-full justify-center bg-page sm:p-6 lg:items-center ${
+        nav ? "lg:justify-start lg:items-stretch lg:p-0" : ""
+      }`}
+    >
+      {nav ? <DesktopNav /> : null}
       <section
         className={`pwa-safe-insets relative flex w-full max-w-[430px] flex-col overflow-hidden sm:h-[852px] sm:rounded-[42px] sm:shadow-[0_34px_70px_-34px_rgba(43,35,64,0.5)] ${
-          surface ? "bg-surface" : "bg-white"
+          surface ? "bg-surface" : "bg-card"
+        } ${
+          nav
+            ? "lg:h-dvh lg:max-w-none lg:flex-1 lg:rounded-none lg:shadow-none"
+            : wideCard
         } ${className}`}
       >
         {children}
@@ -42,7 +67,7 @@ export function ScreenHeader({
   subtitle?: string;
 }) {
   return (
-    <header className="flex shrink-0 items-center gap-3 px-5 pt-5 pb-3">
+    <header className="flex shrink-0 items-center gap-3 px-5 pt-5 pb-3 lg:mx-auto lg:w-full lg:max-w-4xl lg:px-10 lg:pt-8">
       {back ? (
         <Link
           href={back}
@@ -84,7 +109,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-[22px] border border-line bg-white ${className}`}
+      className={`rounded-[22px] border border-line bg-card ${className}`}
     >
       {children}
     </div>

@@ -1,0 +1,9 @@
+# Generic agent ignore list — secrets and local data.
+.env
+.env.*
+!.env.example
+data/
+*.pem
+*.key
+*.jks
+.freebuff/

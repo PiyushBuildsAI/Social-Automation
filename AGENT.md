@@ -113,3 +113,4 @@ Report anything that failed or that you could not verify — never as a pass.
 - Do not "fix" a failing check by disabling it, weakening assertions, or adding
   suppressions.
 - Keep the diary (`app.md`) honest: record what failed and what is still open.
+- **Never read `.env`, `.env.*` (except `.env.example`), `data/`, `*.pem`, `*.key`, `*.jks` or `.freebuff/`.** These hold secrets and local data. The agent ignore files (`.cursorignore`, `.cursorindexingignore`, `.claudeignore`, `.aiderignore`, `.geminiignore`, `.agentignore`) list them. If a task needs a value, ask the user to add it to `.env.local` themselves.

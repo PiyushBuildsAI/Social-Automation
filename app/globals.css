@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-@theme inline {
+@theme {
   --font-sans: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-baloo), var(--font-quicksand), ui-sans-serif, sans-serif;
 
@@ -10,7 +10,9 @@
   --color-ink-faint: #9d99ab;
 
   /* Surfaces */
+  --color-page: #efedf4;
   --color-surface: #f7f6fb;
+  --color-card: #ffffff;
   --color-line: #eceaf4;
 
   /* Brand violet */
@@ -34,14 +36,54 @@
   --color-danger-soft: #fee2e2;
 }
 
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Ink */
+  --color-ink: #f7f4ff;
+  --color-ink-soft: #bdb5cf;
+  --color-ink-faint: #9188a5;
+
+  /* Surfaces */
+  --color-page: #0f0c16;
+  --color-surface: #15111f;
+  --color-card: #1c1628;
+  --color-line: #342b45;
+
+  /* Brand violet */
+  --color-brand: #8b5cf6;
+  --color-brand-bright: #a78bfa;
+  --color-brand-soft: #2b1f4d;
+  --color-brand-tint: #211735;
+
+  /* Accents */
+  --color-sun: #fbbf24;
+  --color-sun-soft: #3a2c12;
+  --color-amber-soft: #3a2c12;
+  --color-amber-ink: #fbbf24;
+  --color-mint: #4ade80;
+  --color-mint-soft: #153527;
+  --color-pink: #f472b6;
+  --color-pink-soft: #3a1a2b;
+  --color-sky: #60a5fa;
+  --color-sky-soft: #172b4a;
+  --color-danger: #f87171;
+  --color-danger-soft: #3d1a1d;
+}
+
 html,
 body {
   height: 100%;
 }
 
 body {
-  background: #efedf4;
-  color: #2b2340;
+  background: var(--color-page);
+  color: var(--color-ink);
   font-family: var(--font-quicksand), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }

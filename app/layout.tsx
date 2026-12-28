@@ -2,7 +2,9 @@ import type { Metadata, Viewport } from "next";
 import { Baloo_2, Quicksand } from "next/font/google";
 import "./globals.css";
 
+import { AndroidBackButton } from "@/components/app/android-back-button";
 import { ServiceWorkerRegistrar } from "@/components/pwa/service-worker-register";
+import { ThemeProvider } from "@/components/theme/theme-provider";
 
 const baloo = Baloo_2({
   variable: "--font-baloo",
@@ -63,11 +65,26 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
+      data-theme="light"
+      suppressHydrationWarning
       className={`${baloo.variable} ${quicksand.variable} h-full antialiased`}
     >
+      <head>
+        <script
+          // Apply the saved theme before the first paint. See Next's
+          // "preventing flash before hydration" guide.
+          dangerouslySetInnerHTML={{
+            __html:
+              '(function(){try{var t=localStorage.getItem("automate:theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}}catch(e){}})()',
+          }}
+        />
+      </head>
       <body className="min-h-full">
-        {children}
-        <ServiceWorkerRegistrar />
+        <ThemeProvider>
+          {children}
+          <ServiceWorkerRegistrar />
+        </ThemeProvider>
+        <AndroidBackButton />
       </body>
     </html>
   );

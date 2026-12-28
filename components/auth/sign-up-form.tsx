@@ -10,7 +10,7 @@ import { ScreenHeader, ScreenShell } from "@/components/app/shell";
 import { PrimaryButton, Sparkle } from "@/components/app/ui";
 import { LockIcon, MailIcon, UserIcon } from "@/components/app/form-icons";
 import { authClient } from "@/lib/auth-client";
-import { isMobileDemo } from "@/lib/mobile";
+import { isOfflineBuild } from "@/lib/mobile";
 import { socialProviderLabels, type SocialProvider } from "@/lib/auth-providers";
 
 export function SignUpForm({
@@ -33,12 +33,6 @@ export function SignUpForm({
     setBusy("signup");
     setError(null);
 
-    // No auth server inside the APK; go straight to the demo app.
-    if (isMobileDemo) {
-      router.push("/home");
-      return;
-    }
-
     const res = await authClient.signUp.email({ name, email, password });
     if (res.error) {
       setBusy(null);
@@ -54,12 +48,31 @@ export function SignUpForm({
     if (!enabled.includes(provider)) return;
     setBusy(provider);
     setError(null);
-    if (isMobileDemo) {
-      router.push("/home");
-      return;
-    }
     await authClient.signIn.social({ provider, callbackURL: "/connect" });
   };
+
+  if (isOfflineBuild) {
+    return (
+      <ScreenShell className="px-6 pt-2 pb-7">
+        <ScreenHeader title="Create your account" back="/welcome" />
+        <div className="mt-6 rounded-[24px] border border-line bg-card p-5">
+          <p className="font-display text-[18px] font-extrabold text-ink">
+            Accounts live on the hosted app
+          </p>
+          <p className="mt-2 font-sans text-[13px] leading-relaxed font-semibold text-ink-soft">
+            This offline APK has no auth server. Create an account with Google on the
+            hosted AutoMate site, or continue as a local guest on this device.
+          </p>
+          <Link
+            href="/home"
+            className="mt-4 flex h-[50px] w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-bright font-display text-[16px] font-bold text-white"
+          >
+            Continue as guest
+          </Link>
+        </div>
+      </ScreenShell>
+    );
+  }
 
   return (
     <ScreenShell className="px-6 pt-2 pb-7">
@@ -196,7 +209,7 @@ function Field({
   children: ReactNode;
 }) {
   return (
-    <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-white px-4 transition-colors focus-within:border-brand-bright">
+    <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4 transition-colors focus-within:border-brand-bright">
       <span className="text-ink-faint">{icon}</span>
       <span className="sr-only">{label}</span>
       {children}
@@ -235,7 +248,7 @@ function SocialButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-line bg-white font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface disabled:opacity-60"
+      className="flex h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-line bg-card font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface disabled:opacity-60"
     >
       {children}
       {busy ? "Redirecting..." : null}

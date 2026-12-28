@@ -6,14 +6,13 @@ import { Suspense, useState } from "react";
 import type { ReactNode } from "react";
 
 import { FacebookGlyph, GoogleGlyph } from "@/components/automate-logo";
-import { Bolt } from "@/components/icons";
 import { ScreenHeader, ScreenShell } from "@/components/app/shell";
 import { MailIcon, LockIcon } from "@/components/app/form-icons";
-import { authClient, devAccount } from "@/lib/auth-client";
-import { isMobileDemo } from "@/lib/mobile";
+import { authClient } from "@/lib/auth-client";
+import { isOfflineBuild } from "@/lib/mobile";
 import { socialProviderLabels, type SocialProvider } from "@/lib/auth-providers";
 
-type Busy = null | "signin" | "signup" | "dev" | SocialProvider;
+type Busy = null | "signin" | "signup" | SocialProvider;
 
 export function SignInForm({
   enabled,
@@ -45,9 +44,6 @@ export function SignInForm({
     setBusy(mode);
     setError(null);
 
-    // The APK has no auth server; any credentials enter the bundled demo.
-    if (isMobileDemo) return finish();
-
     if (mode === "signin") {
       const res = await authClient.signIn.email({ email, password });
       if (res.error) return fail(res.error.message ?? "Could not sign you in.");
@@ -64,42 +60,43 @@ export function SignInForm({
   };
 
   /**
-   * One-click dev access: sign in with the preconfigured dev account, creating it
-   * on first use so the app is usable without filling in anything.
+   * Google OAuth is the primary path. Email sign-in stays available for
+   * development and for accounts created before Google was enabled.
    */
-  const devAccess = async () => {
-    setBusy("dev");
-    setError(null);
-
-    if (isMobileDemo) return finish();
-
-    const signIn = await authClient.signIn.email({
-      email: devAccount.email,
-      password: devAccount.password,
-    });
-    if (!signIn.error) return finish();
-
-    const created = await authClient.signUp.email({
-      name: devAccount.name,
-      email: devAccount.email,
-      password: devAccount.password,
-    });
-    if (created.error) return fail(created.error.message ?? "Dev access failed.");
-    return finish();
-  };
-
   const social = async (provider: SocialProvider) => {
     if (!enabled.includes(provider)) return;
     setBusy(provider);
     setError(null);
-
-    if (isMobileDemo) return finish();
 
     const res = await authClient.signIn.social({ provider, callbackURL: from });
     if (res.error) return fail(res.error.message ?? `Could not sign in with ${provider}.`);
     // OAuth redirects away; the pending state is cleared on failure only.
     return undefined;
   };
+
+  if (isOfflineBuild) {
+    return (
+      <ScreenShell className="px-6 pt-2 pb-7">
+        <ScreenHeader title="Sign in" back="/welcome" />
+        <div className="mt-6 rounded-[24px] border border-line bg-card p-5">
+          <p className="font-display text-[18px] font-extrabold text-ink">
+            Google sign-in needs the hosted app
+          </p>
+          <p className="mt-2 font-sans text-[13px] leading-relaxed font-semibold text-ink-soft">
+            This APK is the offline guest build and has no auth server. Use Google
+            sign-in on the hosted AutoMate site, or continue as a local guest on this
+            device.
+          </p>
+          <Link
+            href="/home"
+            className="mt-4 flex h-[50px] w-full items-center justify-center rounded-full bg-gradient-to-r from-brand to-brand-bright font-display text-[16px] font-bold text-white"
+          >
+            Continue as guest
+          </Link>
+        </div>
+      </ScreenShell>
+    );
+  }
 
   return (
     <ScreenShell className="px-6 pt-2 pb-7">
@@ -116,7 +113,7 @@ export function SignInForm({
           void withEmail("signin");
         }}
       >
-        <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-white px-4 focus-within:border-brand-bright">
+        <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4 focus-within:border-brand-bright">
           <MailIcon className="h-[19px] w-[19px] text-ink-faint" />
           <span className="sr-only">Email address</span>
           <input
@@ -130,7 +127,7 @@ export function SignInForm({
           />
         </label>
 
-        <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-white px-4 focus-within:border-brand-bright">
+        <label className="flex h-[56px] items-center gap-3 rounded-2xl border border-line bg-card px-4 focus-within:border-brand-bright">
           <LockIcon className="h-[19px] w-[19px] text-ink-faint" />
           <span className="sr-only">Password</span>
           <input
@@ -153,22 +150,6 @@ export function SignInForm({
           {busy === "signin" ? "Signing in..." : "Sign In"}
         </button>
       </form>
-
-      {/* Dev access — the one-click way in. */}
-      <button
-        type="button"
-        onClick={() => void devAccess()}
-        disabled={busy !== null}
-        className="mt-3 flex w-full flex-col items-center rounded-2xl border-2 border-dashed border-sun bg-amber-soft py-3 transition-transform active:scale-[0.99] disabled:opacity-60"
-      >
-        <span className="flex items-center gap-2 font-display text-[16px] font-bold text-amber-ink">
-          <Bolt className="h-[17px] w-[17px]" />
-          {busy === "dev" ? "Setting up dev account..." : "Dev Access — jump straight in"}
-        </span>
-        <span className="mt-0.5 font-sans text-[11.5px] font-semibold text-ink-soft">
-          {devAccount.email} · {devAccount.password}
-        </span>
-      </button>
 
       <div className="my-4 flex items-center gap-3">
         <span className="h-px flex-1 bg-line" />
@@ -202,8 +183,8 @@ export function SignInForm({
 
       {missing.length > 0 ? (
         <p className="mt-3 rounded-xl bg-surface px-3 py-2.5 font-sans text-[11.5px] leading-relaxed font-semibold text-ink-soft">
-          {socialProviderLabels[missing[0]]} will switch on as soon as you add its
-          credentials — email and Dev Access work today.
+          {socialProviderLabels[missing[0]]} will switch on as soon as its client ID
+          and secret are configured. Email sign-in works today.
         </p>
       ) : null}
 
@@ -266,7 +247,7 @@ function SocialButton({
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="flex h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-line bg-white font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface disabled:opacity-60"
+      className="flex h-[54px] w-full items-center justify-center gap-3 rounded-2xl border border-line bg-card font-sans text-[15px] font-bold text-ink transition-colors hover:bg-surface disabled:opacity-60"
     >
       {children}
       {busy ? "Redirecting..." : label}
